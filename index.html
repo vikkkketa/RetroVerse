@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RetroVerse — Tienda de objetos vintage y tecnología retro</title>
+<!-- Fonts retro (requieren conexión; si no hay internet, usan respaldos similares) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Monoton&family=Audiowide&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --crema:#f4ead5;
+    --naranja:#e8702a;
+    --mostaza:#e0a52e;
+    --teal:#1f6e6e;
+    --marron:#3b2a20;
+    --rosa:#d65a7a;
+    --sombra:rgba(59,42,32,.25);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Space Mono","Courier New",monospace;   /* cuerpo retro */
+    background:var(--crema);
+    color:var(--marron);
+    line-height:1.5;
+  }
+  /* Títulos con estilo tecno-retro */
+  .hero h1,.registro h2,.carrito h2,.total{
+    font-family:"Audiowide","Space Mono",monospace;
+  }
+  /* ---------- ENCABEZADO ---------- */
+  header{
+    background:var(--teal);
+    color:var(--crema);
+    padding:18px 24px;
+    display:flex;align-items:center;justify-content:space-between;
+    flex-wrap:wrap;gap:12px;
+    border-bottom:5px solid var(--naranja);
+    position:sticky;top:0;z-index:50;
+  }
+  .logo{
+    font-family:"Monoton",cursive;              /* nombre de la tienda: vintage elaborado */
+    font-size:32px;font-weight:400;letter-spacing:3px;
+    text-shadow:2px 2px 0 var(--naranja),4px 4px 0 var(--marron);
+  }
+  .logo span{color:var(--mostaza)}
+  .tagline{font-size:12px;opacity:.85}
+  .btn-carrito{
+    background:var(--naranja);color:var(--crema);border:none;
+    padding:10px 16px;border-radius:8px;cursor:pointer;font-family:inherit;
+    font-size:14px;font-weight:bold;box-shadow:3px 3px 0 var(--marron);
+  }
+  .btn-carrito:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--marron)}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    text-align:center;padding:40px 20px;
+    background:repeating-linear-gradient(45deg,var(--crema),var(--crema) 20px,#efe2c7 20px,#efe2c7 40px);
+    border-bottom:3px dashed var(--teal);
+  }
+  .hero h1{font-size:34px;color:var(--naranja);text-shadow:2px 2px 0 var(--mostaza)}
+  .hero p{margin-top:8px;font-size:15px}
+
+  /* ---------- CONTROLES (buscar/filtrar/ordenar) ---------- */
+  .controles{
+    max-width:1100px;margin:24px auto;padding:0 20px;
+    display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:center;
+  }
+  .controles input,.controles select{
+    font-family:inherit;font-size:14px;padding:10px 12px;
+    border:2px solid var(--teal);border-radius:8px;background:#fff;color:var(--marron);
+  }
+  .controles input{min-width:240px}
+  .controles label{font-size:13px;font-weight:bold}
+
+  /* ---------- GRILLA DE PRODUCTOS ---------- */
+  .grilla{
+    max-width:1100px;margin:20px auto 60px;padding:0 20px;
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:22px;
+  }
+  .card{
+    background:#fff;border:2px solid var(--marron);border-radius:12px;
+    overflow:hidden;display:flex;flex-direction:column;
+    box-shadow:5px 5px 0 var(--sombra);transition:transform .15s;
+  }
+  .card:hover{transform:translateY(-4px)}
+  .card .img{
+    height:160px;position:relative;background:var(--mostaza);
+    display:flex;align-items:center;justify-content:center;font-size:54px;overflow:hidden;
+  }
+  .card .img img{width:100%;height:100%;object-fit:cover;display:block}
+  .card .img svg{width:100%;height:100%;display:block}
+  .card .body{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .card .cat{font-size:11px;text-transform:uppercase;color:var(--teal);font-weight:bold;letter-spacing:1px}
+  .card .nombre{font-family:"Courier New",monospace;font-size:16px;font-weight:bold}
+  .card .desc{font-size:12px;opacity:.75;flex:1}
+  .card .meta{font-size:11px;color:var(--rosa);font-weight:bold}
+  .card .precio{font-size:20px;color:var(--naranja);font-weight:bold}
+  .card .stock{font-size:11px;opacity:.7}
+  .card button{
+    background:var(--teal);color:var(--crema);border:none;padding:9px;border-radius:7px;
+    cursor:pointer;font-family:inherit;font-weight:bold;font-size:13px;margin-top:6px;
+  }
+  .card button:hover{background:var(--naranja)}
+  .card button:disabled{background:#999;cursor:not-allowed}
+  .vacio{text-align:center;grid-column:1/-1;padding:40px;font-size:16px;opacity:.7}
+
+  /* ---------- CARRITO (panel lateral) ---------- */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;z-index:80}
+  .overlay.activo{display:block}
+  .carrito{
+    position:fixed;top:0;right:-420px;width:380px;max-width:90vw;height:100%;
+    background:var(--crema);box-shadow:-6px 0 20px rgba(0,0,0,.3);
+    z-index:90;transition:right .25s;display:flex;flex-direction:column;
+    border-left:5px solid var(--naranja);
+  }
+  .carrito.activo{right:0}
+  .carrito h2{background:var(--teal);color:var(--crema);padding:16px;font-size:18px;display:flex;justify-content:space-between;align-items:center}
+  .carrito h2 .cerrar{cursor:pointer;font-size:22px;border:none;background:none;color:var(--crema)}
+  .items{flex:1;overflow-y:auto;padding:14px}
+  .item{display:flex;gap:10px;align-items:center;border-bottom:1px dashed var(--marron);padding:10px 0}
+  .item .ico{font-size:28px}
+  .item .info{flex:1}
+  .item .info .n{font-weight:bold;font-size:13px}
+  .item .info .p{font-size:12px;color:var(--naranja)}
+  .item .cant{display:flex;align-items:center;gap:6px}
+  .item .cant button{width:24px;height:24px;border:none;background:var(--mostaza);border-radius:5px;cursor:pointer;font-weight:bold}
+  .total{padding:16px;border-top:3px solid var(--teal);font-size:18px;font-weight:bold;display:flex;justify-content:space-between}
+  .btn-comprar{margin:0 16px 16px;padding:14px;background:var(--naranja);color:var(--crema);border:none;border-radius:8px;font-family:inherit;font-weight:bold;font-size:15px;cursor:pointer;box-shadow:3px 3px 0 var(--marron)}
+
+  /* ---------- SECCIÓN REGISTRO (documentación) ---------- */
+  .registro{background:var(--marron);color:var(--crema);padding:40px 20px}
+  .registro .cont{max-width:1000px;margin:0 auto}
+  .registro h2{color:var(--mostaza);font-size:26px;margin-bottom:6px}
+  .registro .sub{font-size:14px;opacity:.85;margin-bottom:20px}
+  table{width:100%;border-collapse:collapse;background:var(--crema);color:var(--marron);border-radius:8px;overflow:hidden;font-size:13px}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #d8c9a8}
+  th{background:var(--teal);color:var(--crema);font-size:12px;text-transform:uppercase;letter-spacing:1px}
+  tr.clave{background:var(--mostaza);font-weight:bold}
+  tr.clave td:first-child::after{content:" 🔑"}
+  .just{margin-top:22px;background:rgba(244,234,213,.12);border-left:5px solid var(--mostaza);padding:16px 18px;border-radius:0 8px 8px 0;font-size:14px}
+  .just h3{color:var(--mostaza);margin-bottom:8px;font-size:17px}
+  .just p{margin-bottom:8px}
+  footer{background:var(--teal);color:var(--crema);text-align:center;padding:18px;font-size:12px}
+  .badge{display:inline-block;background:var(--rosa);color:#fff;font-size:10px;padding:2px 6px;border-radius:4px;margin-left:6px}
+</style>
+</head>
+<body>
+
+<!-- ============ ENCABEZADO ============ -->
+<header>
+  <div>
+    <div class="logo">RETRO<span>VERSE</span></div>
+    <div class="tagline">Objetos vintage · Coleccionables · Tecnología retro</div>
+  </div>
+  <button class="btn-carrito" onclick="abrirCarrito()">🛒 Carrito (<span id="contadorCarrito">0</span>)</button>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <h1>Viajá al pasado, comprá en el presente</h1>
+  <p>Encontrá tesoros retro únicos: consolas, cámaras, vinilos y más.</p>
+</section>
+
+<!-- ============ CONTROLES: BUSCAR / FILTRAR / ORDENAR ============ -->
+<section class="controles">
+  <input type="text" id="busqueda" placeholder="🔍 Buscar producto..." oninput="render()">
+  <div>
+    <label>Categoría:</label>
+    <select id="filtroCategoria" onchange="render()">
+      <option value="todas">Todas</option>
+      <option value="Consolas">Consolas</option>
+      <option value="Cámaras">Cámaras</option>
+      <option value="Audio">Audio</option>
+      <option value="Computación">Computación</option>
+      <option value="Coleccionables">Coleccionables</option>
+    </select>
+  </div>
+  <div>
+    <label>Ordenar por:</label>
+    <select id="orden" onchange="render()">
+      <option value="relevancia">Relevancia</option>
+      <option value="precio-asc">Precio: menor a mayor</option>
+      <option value="precio-desc">Precio: mayor a menor</option>
+      <option value="nombre">Nombre (A-Z)</option>
+    </select>
+  </div>
+</section>
+
+<!-- ============ GRILLA DE PRODUCTOS ============ -->
+<section class="grilla" id="grilla"></section>
+
+<!-- ============ CARRITO ============ -->
+<div class="overlay" id="overlay" onclick="cerrarCarrito()"></div>
+<aside class="carrito" id="carrito">
+  <h2>Tu carrito <button class="cerrar" onclick="cerrarCarrito()">×</button></h2>
+  <div class="items" id="itemsCarrito"></div>
+  <div class="total"><span>Total:</span><span id="totalCarrito">$0</span></div>
+  <button class="btn-comprar" onclick="finalizar()">Finalizar compra</button>
+</aside>
+
+<!-- ============ DOCUMENTACIÓN DEL REGISTRO ============ -->
+<section class="registro">
+  <div class="cont">
+    <h2>📋 Diseño del Registro: PRODUCTO</h2>
+    <p class="sub">Registro principal de RetroVerse. Cada producto del catálogo es una instancia de este registro. La fila resaltada es la <strong>clave primaria</strong>.</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Nombre del campo</th>
+          <th>Tipo de dato</th>
+          <th>Descripción</th>
+          <th>Ejemplo</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="clave">
+          <td>codigoProducto</td>
+          <td>Entero (numérico)</td>
+          <td>Identificador único e irrepetible de cada producto. CLAVE PRIMARIA.</td>
+          <td>1001</td>
+        </tr>
+        <tr>
+          <td>nombre</td>
+          <td>Cadena (texto)</td>
+          <td>Nombre comercial del producto.</td>
+          <td>"Game Boy Color"</td>
+        </tr>
+        <tr>
+          <td>categoria</td>
+          <td>Cadena (enumerado)</td>
+          <td>Rubro al que pertenece el producto.</td>
+          <td>"Consolas"</td>
+        </tr>
+        <tr>
+          <td>descripcion</td>
+          <td>Cadena (texto)</td>
+          <td>Detalle breve del producto.</td>
+          <td>"Portátil de 1998, pantalla a color"</td>
+        </tr>
+        <tr>
+          <td>precio</td>
+          <td>Real (decimal)</td>
+          <td>Precio de venta en pesos.</td>
+          <td>45000.00</td>
+        </tr>
+        <tr>
+          <td>stock</td>
+          <td>Entero</td>
+          <td>Cantidad de unidades disponibles.</td>
+          <td>3</td>
+        </tr>
+        <tr>
+          <td>anio</td>
+          <td>Entero</td>
+          <td>Año de fabricación / época del objeto.</td>
+          <td>1998</td>
+        </tr>
+        <tr>
+          <td>estado</td>
+          <td>Cadena (enumerado)</td>
+          <td>Condición: nuevo, usado o restaurado.</td>
+          <td>"Restaurado"</td>
+        </tr>
+        <tr>
+          <td>envioGratis</td>
+          <td>Booleano (lógico)</td>
+          <td>Indica si el envío es sin cargo.</td>
+          <td>verdadero</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="just">
+      <h3>🔑 Clave del registro: <code>codigoProducto</code></h3>
+      <p><strong>Justificación de la elección:</strong> se eligió <code>codigoProducto</code> como clave primaria porque cumple las condiciones de una buena clave:</p>
+      <p>• <strong>Es único:</strong> dos productos nunca comparten el mismo código, aunque tengan el mismo nombre (por ejemplo, dos "Game Boy" distintas tienen códigos diferentes).</p>
+      <p>• <strong>No puede repetirse ni quedar vacío:</strong> todo producto debe tener un código, lo que garantiza que siempre se pueda identificar el registro.</p>
+      <p>• <strong>Es estable (no cambia):</strong> el precio, el stock o la descripción pueden modificarse, pero el código se mantiene fijo durante toda la vida del producto.</p>
+      <p>• <strong>Es eficiente para los algoritmos:</strong> al ser un número entero, permite buscar, ordenar e indexar productos de forma rápida, mejor que usar un texto como el nombre (que podría repetirse o escribirse distinto).</p>
+      <p>Por eso <code>nombre</code> no sirve como clave: podría haber productos con el mismo nombre, y el texto es más lento y ambiguo para las búsquedas.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  RetroVerse © 2026 — Proyecto académico para la materia Algoritmos · Vista del comprador
+</footer>
+
+<script>
+/* =========================================================
+   RETROVERSE — Lógica del catálogo (vista del comprador)
+   Cada objeto del arreglo es un REGISTRO "Producto" y respeta
+   los campos y tipos definidos en la tabla de documentación.
+   ========================================================= */
+
+const productos = [
+  // codigoProducto (CLAVE), nombre, categoria, descripcion, precio, stock, anio, estado, envioGratis, icono
+  {codigoProducto:1001, nombre:"Game Boy Color", categoria:"Consolas", descripcion:"Portátil de 1998, pantalla a color.", precio:45000, stock:3, anio:1998, estado:"Restaurado", envioGratis:true, icono:"🎮", foto:"https://loremflickr.com/400/300/gameboy?lock=1001"},
+  {codigoProducto:1002, nombre:"Cámara Polaroid 600", categoria:"Cámaras", descripcion:"Instantánea clásica, film disponible.", precio:38000, stock:5, anio:1985, estado:"Usado", envioGratis:false, icono:"📷", foto:"https://loremflickr.com/400/300/polaroid,camera?lock=1002"},
+  {codigoProducto:1003, nombre:"Walkman Sony", categoria:"Audio", descripcion:"Reproductor de cassette portátil.", precio:29000, stock:0, anio:1989, estado:"Usado", envioGratis:false, icono:"📻", foto:"https://loremflickr.com/400/300/walkman,cassette?lock=1003"},
+  {codigoProducto:1004, nombre:"Vinilo The Beatles", categoria:"Audio", descripcion:"Disco original Abbey Road.", precio:52000, stock:2, anio:1969, estado:"Usado", envioGratis:true, icono:"💿", foto:"https://loremflickr.com/400/300/vinyl,record?lock=1004"},
+  {codigoProducto:1005, nombre:"Commodore 64", categoria:"Computación", descripcion:"Computadora hogareña ícono de los 80.", precio:120000, stock:1, anio:1982, estado:"Restaurado", envioGratis:true, icono:"🖥️", foto:"https://loremflickr.com/400/300/retro,computer?lock=1005"},
+  {codigoProducto:1006, nombre:"Rubik's Cube", categoria:"Coleccionables", descripcion:"Cubo mágico original en caja.", precio:9000, stock:12, anio:1980, estado:"Nuevo", envioGratis:false, icono:"🧩", foto:"https://loremflickr.com/400/300/rubiks,cube?lock=1006"},
+  {codigoProducto:1007, nombre:"Atari 2600", categoria:"Consolas", descripcion:"Consola con joystick y cartuchos.", precio:85000, stock:2, anio:1977, estado:"Restaurado", envioGratis:true, icono:"🕹️", foto:"https://loremflickr.com/400/300/atari,console?lock=1007"},
+  {codigoProducto:1008, nombre:"Teléfono de disco", categoria:"Coleccionables", descripcion:"Teléfono rotativo color rojo.", precio:24000, stock:4, anio:1975, estado:"Usado", envioGratis:false, icono:"☎️"},
+  {codigoProducto:1009, nombre:"Televisor Zenith", categoria:"Coleccionables", descripcion:"TV a tubo con antenas, funciona.", precio:98000, stock:2, anio:1972, estado:"Restaurado", envioGratis:true, icono:"📺"},
+  {codigoProducto:1010, nombre:"Boombox JVC", categoria:"Audio", descripcion:"Radiograbador estéreo de los 80.", precio:67000, stock:3, anio:1986, estado:"Usado", envioGratis:true, icono:"📻"},
+  {codigoProducto:1011, nombre:"Máquina de escribir", categoria:"Coleccionables", descripcion:"Olivetti portátil con estuche.", precio:54000, stock:2, anio:1965, estado:"Restaurado", envioGratis:false, icono:"⌨️"},
+  {codigoProducto:1012, nombre:"Cámara réflex AE-1", categoria:"Cámaras", descripcion:"Réflex de 35mm con lente fijo.", precio:72000, stock:4, anio:1976, estado:"Usado", envioGratis:false, icono:"📸"},
+  {codigoProducto:1013, nombre:"Tamagotchi", categoria:"Coleccionables", descripcion:"Mascota virtual original en caja.", precio:15000, stock:8, anio:1997, estado:"Nuevo", envioGratis:false, icono:"🥚"},
+];
+
+/* =========================================================
+   IMÁGENES DE PRODUCTO — ilustraciones SVG limpias (solo el
+   producto, fondo neutro, sin personas), incrustadas en el
+   archivo para que funcionen sin conexión a internet.
+   ========================================================= */
+const imagenes = {
+  // 1001 — Game Boy Color
+  1001:`<svg viewBox="0 0 400 300"><defs><linearGradient id="b1001" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a063c4"/><stop offset="1" stop-color="#5f2a83"/></linearGradient><linearGradient id="s1001" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bcd870"/><stop offset="1" stop-color="#6c8f1a"/></linearGradient></defs><rect width="400" height="300" fill="#f3edde"/><circle cx="200" cy="140" r="120" fill="#fffaf0" opacity=".5"/><ellipse cx="200" cy="258" rx="86" ry="13" fill="#00000020"/><rect x="146" y="44" width="120" height="212" rx="24" fill="url(#b1001)"/><rect x="153" y="54" width="9" height="188" rx="4" fill="#ffffff" opacity=".18"/><rect x="156" y="58" width="100" height="84" rx="10" fill="#2b2b2b"/><circle cx="166" cy="150" r="4" fill="#e8455a"/><rect x="168" y="68" width="76" height="62" rx="4" fill="url(#s1001)"/><polygon points="168,68 198,68 168,98" fill="#ffffff" opacity=".22"/><rect x="158" y="180" width="42" height="14" rx="3" fill="#321a47"/><rect x="172" y="166" width="14" height="42" rx="3" fill="#321a47"/><circle cx="179" cy="187" r="4.5" fill="#241334"/><circle cx="232" cy="190" r="12" fill="#c0397f"/><circle cx="229" cy="187" r="4" fill="#ffffff" opacity=".4"/><circle cx="210" cy="206" r="12" fill="#c0397f"/><circle cx="207" cy="203" r="4" fill="#ffffff" opacity=".4"/><rect x="183" y="224" width="18" height="7" rx="3.5" fill="#3a2350"/><rect x="208" y="224" width="18" height="7" rx="3.5" fill="#3a2350"/><g stroke="#3a2350" stroke-width="2" opacity=".55"><path d="M226 150 l14 8 M226 158 l14 8 M226 166 l14 8"/></g></svg>`,
+  // 1002 — Cámara Polaroid 600
+  1002:`<svg viewBox="0 0 400 300"><defs><linearGradient id="b1002" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfbfb"/><stop offset="1" stop-color="#d4d4d4"/></linearGradient><radialGradient id="l1002" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#6f97a8"/><stop offset="1" stop-color="#10212a"/></radialGradient></defs><rect width="400" height="300" fill="#f3edde"/><circle cx="200" cy="140" r="120" fill="#fffaf0" opacity=".5"/><ellipse cx="200" cy="244" rx="108" ry="13" fill="#00000020"/><rect x="104" y="86" width="192" height="134" rx="16" fill="url(#b1002)"/><rect x="104" y="86" width="192" height="10" rx="5" fill="#ffffff" opacity=".5"/><rect x="120" y="98" width="160" height="9" rx="3" fill="#d23b3b"/><rect x="120" y="107" width="160" height="9" fill="#e8843a"/><rect x="120" y="116" width="160" height="9" fill="#e7c12e"/><rect x="120" y="125" width="160" height="9" rx="3" fill="#3a9a52"/><rect x="126" y="150" width="148" height="64" rx="10" fill="#2b2b2b"/><circle cx="200" cy="182" r="33" fill="#0f0f0f"/><circle cx="200" cy="182" r="27" fill="url(#l1002)"/><circle cx="200" cy="182" r="14" fill="#13303b"/><circle cx="191" cy="173" r="6" fill="#ffffff" opacity=".5"/><rect x="138" y="158" width="22" height="15" rx="3" fill="#e7c12e"/><circle cx="252" cy="166" r="8" fill="#d23b3b"/><circle cx="250" cy="164" r="3" fill="#ffffff" opacity=".5"/></svg>`,
+  // 1003 — Walkman + cassette
+  1003:`<svg viewBox="0 0 400 300"><defs><linearGradient id="b1003" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5365bf"/><stop offset="1" stop-color="#2c3a73"/></linearGradient></defs><rect width="400" height="300" fill="#f3edde"/><circle cx="200" cy="140" r="120" fill="#fffaf0" opacity=".5"/><ellipse cx="200" cy="240" rx="100" ry="13" fill="#00000020"/><rect x="116" y="74" width="168" height="158" rx="12" fill="url(#b1003)"/><rect x="122" y="80" width="156" height="8" rx="4" fill="#ffffff" opacity=".25"/><rect x="132" y="94" width="136" height="92" rx="8" fill="#e7ebf4"/><rect x="142" y="104" width="116" height="72" rx="5" fill="#1f1f1f"/><rect x="150" y="112" width="100" height="20" rx="2" fill="#e7c12e"/><circle cx="172" cy="150" r="15" fill="#8b95ad"/><circle cx="172" cy="150" r="9" fill="#2b2b2b"/><circle cx="172" cy="150" r="3" fill="#8b95ad"/><circle cx="228" cy="150" r="15" fill="#8b95ad"/><circle cx="228" cy="150" r="9" fill="#2b2b2b"/><circle cx="228" cy="150" r="3" fill="#8b95ad"/><path d="M186 150 h28" stroke="#5a4a2a" stroke-width="6"/><rect x="134" y="200" width="38" height="18" rx="4" fill="#e8702a"/><polygon points="146,205 146,213 156,209" fill="#fff"/><rect x="180" y="200" width="38" height="18" rx="4" fill="#cdd4e4"/><rect x="226" y="200" width="38" height="18" rx="4" fill="#cdd4e4"/></svg>`,
+  // 1004 — Vinilo
+  1004:`<svg viewBox="0 0 400 300"><defs><radialGradient id="d1004" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#333"/><stop offset="1" stop-color="#0c0c0c"/></radialGradient><radialGradient id="lb1004" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#f08a3c"/><stop offset="1" stop-color="#cf5a16"/></radialGradient></defs><rect width="400" height="300" fill="#f3edde"/><circle cx="200" cy="140" r="120" fill="#fffaf0" opacity=".5"/><ellipse cx="200" cy="262" rx="96" ry="12" fill="#00000020"/><circle cx="200" cy="150" r="106" fill="url(#d1004)"/><g fill="none" stroke="#454545" stroke-width="1"><circle cx="200" cy="150" r="98"/><circle cx="200" cy="150" r="88"/><circle cx="200" cy="150" r="78"/><circle cx="200" cy="150" r="66"/><circle cx="200" cy="150" r="56"/></g><path d="M140 96 A106 106 0 0 1 250 70" stroke="#ffffff" stroke-width="10" opacity=".12" fill="none"/><circle cx="200" cy="150" r="42" fill="url(#lb1004)"/><circle cx="200" cy="150" r="42" fill="none" stroke="#b8531a" stroke-width="2"/><path d="M170 138 h60 M170 150 h60 M170 162 h60" stroke="#fff" stroke-width="2" opacity=".55"/><circle cx="200" cy="150" r="6" fill="#f3edde"/></svg>`,
+  // 1005 — Commodore 64
+  1005:`<svg viewBox="0 0 400 300"><defs><linearGradient id="b1005" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3d8bb"/><stop offset="1" stop-color="#c8bc97"/></linearGradient></defs><rect width="400" height="300" fill="#f3edde"/><circle cx="200" cy="140" r="120" fill="#fffaf0" opacity=".5"/><ellipse cx="200" cy="240" rx="128" ry="14" fill="#00000020"/><rect x="84" y="138" width="232" height="14" rx="5" fill="#d3c8a6"/><rect x="80" y="150" width="240" height="82" rx="10" fill="url(#b1005)"/><rect x="80" y="150" width="240" height="82" rx="10" fill="none" stroke="#aa9d78" stroke-width="2"/><rect x="94" y="162" width="190" height="56" rx="5" fill="#b6aa86"/><g>${Array.from({length:9}).map((_,i)=>`<rect x="${100+i*20}" y="168" width="15" height="15" rx="2" fill="#efe7d2"/><rect x="${100+i*20}" y="168" width="15" height="4" rx="2" fill="#fffaf0"/>`).join('')}${Array.from({length:9}).map((_,i)=>`<rect x="${100+i*20}" y="188" width="15" height="15" rx="2" fill="#efe7d2"/><rect x="${100+i*20}" y="188" width="15" height="4" rx="2" fill="#fffaf0"/>`).join('')}</g><rect x="290" y="162" width="22" height="24" rx="3" fill="#e8702a"/><rect x="290" y="190" width="22" height="24" rx="3" fill="#cf5a16"/><g><rect x="250" y="142" width="9" height="5" fill="#d23b3b"/><rect x="259" y="142" width="9" height="5" fill="#e7c12e"/><rect x="268" y="142" width="9" height="5" fill="#3a9a52"/></g></svg>`,
+  // 1006 — Cubo Rubik
+  1006:`<svg viewBox="0 0 400 300"><defs><linearGradient id="t1006" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset="1" stop-color="#e0b800"/></linearGradient></defs><rect width="400" height="300" fill="#f3edde"/><circle cx="200" cy="140" r="120" fill="#fffaf0" opacity=".5"/><ellipse cx="200" cy="252" rx="82" ry="12" fill="#00000020"/><g stroke="#161616" stroke-width="3" stroke-linejoin="round"><path d="M200 66 L288 116 L288 206 L200 250 L112 206 L112 116 Z" fill="#161616"/><path d="M200 74 L266 112 L200 150 L134 112 Z" fill="url(#t1006)"/><path d="M134 118 L200 156 L200 242 L134 202 Z" fill="#cf3535"/><path d="M266 118 L200 156 L200 242 L266 202 Z" fill="#2f9b51"/></g><g stroke="#161616" stroke-width="3"><path d="M178 87 L244 124 M156 99 L222 137"/><path d="M156 134 L156 213 M178 124 L178 226 M200 156 L200 242"/><path d="M244 124 L244 213 M222 137 L222 226"/></g><path d="M200 74 L266 112 L244 124 L200 99 Z" fill="#ffffff" opacity=".18"/></svg>`,
+  // 1007 — Atari 2600
+  1007:`<svg viewBox="0 0 400 300"><defs><linearGradient id="w1007" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a6038"/><stop offset="0.5" stop-color="#6b4a2a"/><stop offset="1" stop-color="#7d5631"/></linearGradient></defs><rect width="400" height="300" fill="#f3edde"/><circle cx="200" cy="140" r="120" fill="#fffaf0" opacity=".5"/><ellipse cx="200" cy="236" rx="128" ry="14" fill="#00000020"/><rect x="82" y="150" width="236" height="78" rx="8" fill="#222"/><rect x="82" y="150" width="236" height="36" rx="8" fill="url(#w1007)"/><g stroke="#5a3d22" stroke-width="1" opacity=".5"><path d="M82 160 h236 M82 168 h236 M82 176 h236"/></g><g fill="#d8cdb0"><rect x="100" y="196" width="22" height="9" rx="2"/><rect x="130" y="196" width="22" height="9" rx="2"/><rect x="160" y="196" width="22" height="9" rx="2"/><rect x="190" y="196" width="22" height="9" rx="2"/></g><g fill="#3a3a3a"><rect x="232" y="194" width="14" height="13" rx="2"/><rect x="254" y="194" width="14" height="13" rx="2"/><rect x="276" y="194" width="14" height="13" rx="2"/></g><g><rect x="150" y="58" width="40" height="58" rx="8" fill="#1a1a1a"/><rect x="150" y="58" width="40" height="58" rx="8" fill="none" stroke="#333" stroke-width="2"/><rect x="166" y="48" width="8" height="22" rx="4" fill="#111"/><circle cx="170" cy="48" r="13" fill="#d23b3b"/><circle cx="166" cy="44" r="4" fill="#fff" opacity=".4"/></g></svg>`,
+  // 1008 — Teléfono de disco
+  1008:`<svg viewBox="0 0 400 300"><defs><linearGradient id="b1008" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8514f"/><stop offset="1" stop-color="#c0322f"/></linearGradient></defs><rect width="400" height="300" fill="#f3edde"/><circle cx="200" cy="140" r="120" fill="#fffaf0" opacity=".5"/><ellipse cx="200" cy="250" rx="108" ry="13" fill="#00000020"/><rect x="118" y="150" width="164" height="88" rx="42" fill="url(#b1008)"/><rect x="140" y="158" width="120" height="10" rx="5" fill="#ffffff" opacity=".25"/><circle cx="200" cy="188" r="46" fill="#aa2826"/><circle cx="200" cy="188" r="36" fill="#f6f0e2"/><g fill="#aa2826">${Array.from({length:10}).map((_,i)=>{const a=(i*36-90)*Math.PI/180;const x=200+27*Math.cos(a);const y=188+27*Math.sin(a);return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.2"/>`}).join('')}</g><circle cx="200" cy="188" r="10" fill="#aa2826"/><rect x="236" y="176" width="14" height="10" rx="3" fill="#8f1f1d"/><rect x="110" y="112" width="180" height="28" rx="14" fill="#d23b3b"/><rect x="120" y="116" width="160" height="8" rx="4" fill="#ffffff" opacity=".3"/><rect x="100" y="118" width="36" height="36" rx="16" fill="#cf3a37"/><rect x="264" y="118" width="36" height="36" rx="16" fill="#cf3a37"/></svg>`,
+  // 1009 — Televisor Zenith
+  1009:`<svg viewBox="0 0 400 300"><defs><linearGradient id="w1009" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9c6b3e"/><stop offset="1" stop-color="#6e4825"/></linearGradient><radialGradient id="sc1009" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#4a6b63"/><stop offset="1" stop-color="#16231f"/></radialGradient></defs><rect width="400" height="300" fill="#f3edde"/><circle cx="200" cy="150" r="125" fill="#fffaf0" opacity=".5"/><g stroke="#9a9a9a" stroke-width="3"><path d="M150 78 L120 40"/><path d="M170 78 L210 40"/></g><circle cx="120" cy="40" r="4" fill="#9a9a9a"/><circle cx="210" cy="40" r="4" fill="#9a9a9a"/><ellipse cx="200" cy="244" rx="120" ry="14" fill="#00000020"/><rect x="88" y="78" width="224" height="150" rx="14" fill="url(#w1009)"/><rect x="96" y="86" width="150" height="134" rx="12" fill="#2b2b2b"/><rect x="104" y="94" width="134" height="118" rx="10" fill="url(#sc1009)"/><path d="M104 110 q60 -22 134 0 v-16 h-134 Z" fill="#ffffff" opacity=".12"/><circle cx="282" cy="112" r="14" fill="#3a2a1c"/><circle cx="282" cy="112" r="6" fill="#d8cdb0"/><circle cx="282" cy="158" r="14" fill="#3a2a1c"/><circle cx="282" cy="158" r="6" fill="#d8cdb0"/><rect x="272" y="186" width="20" height="6" rx="3" fill="#3a2a1c"/><rect x="272" y="196" width="20" height="6" rx="3" fill="#3a2a1c"/><rect x="120" y="228" width="14" height="18" fill="#5a3a20"/><rect x="266" y="228" width="14" height="18" fill="#5a3a20"/></svg>`,
+  // 1010 — Boombox JVC
+  1010:`<svg viewBox="0 0 400 300"><defs><linearGradient id="b1010" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4f57"/><stop offset="1" stop-color="#23262b"/></linearGradient><radialGradient id="sp1010" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#6a7079"/><stop offset="1" stop-color="#1c1f23"/></radialGradient></defs><rect width="400" height="300" fill="#f3edde"/><circle cx="200" cy="150" r="125" fill="#fffaf0" opacity=".5"/><ellipse cx="200" cy="240" rx="128" ry="14" fill="#00000020"/><path d="M150 96 q50 -34 100 0" fill="none" stroke="#33373d" stroke-width="8" stroke-linecap="round"/><rect x="78" y="96" width="244" height="132" rx="12" fill="url(#b1010)"/><rect x="84" y="102" width="232" height="8" rx="4" fill="#ffffff" opacity=".12"/><circle cx="128" cy="166" r="38" fill="#15171a"/><circle cx="128" cy="166" r="30" fill="url(#sp1010)"/><circle cx="128" cy="166" r="12" fill="#15171a"/><circle cx="272" cy="166" r="38" fill="#15171a"/><circle cx="272" cy="166" r="30" fill="url(#sp1010)"/><circle cx="272" cy="166" r="12" fill="#15171a"/><rect x="172" y="112" width="56" height="34" rx="4" fill="#0f1113"/><rect x="178" y="118" width="44" height="22" rx="2" fill="#7d889e"/><circle cx="190" cy="129" r="5" fill="#1c1f23"/><circle cx="210" cy="129" r="5" fill="#1c1f23"/><g fill="#e8702a"><rect x="176" y="156" width="12" height="9" rx="2"/><rect x="192" y="156" width="12" height="9" rx="2"/></g><g stroke="#8ad0a0" stroke-width="3"><path d="M176 178 h48 M176 186 h36 M176 194 h44"/></g></svg>`,
+  // 1011 — Máquina de escribir
+  1011:`<svg viewBox="0 0 400 300"><defs><linearGradient id="b1011" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f7d77"/><stop offset="1" stop-color="#1c5651"/></linearGradient></defs><rect width="400" height="300" fill="#f3edde"/><circle cx="200" cy="145" r="125" fill="#fffaf0" opacity=".5"/><ellipse cx="200" cy="244" rx="120" ry="14" fill="#00000020"/><rect x="186" y="58" width="64" height="48" rx="3" fill="#fbf7ec" transform="rotate(-4 200 80)"/><g stroke="#cfc7b4" stroke-width="1.5" opacity=".8"><path d="M196 70 h44 M194 78 h44 M192 86 h44"/></g><rect x="150" y="96" width="120" height="20" rx="6" fill="#173f3b"/><circle cx="150" cy="106" r="12" fill="#0f2c29"/><circle cx="270" cy="106" r="12" fill="#0f2c29"/><rect x="96" y="116" width="208" height="98" rx="12" fill="url(#b1011)"/><rect x="102" y="122" width="196" height="8" rx="4" fill="#ffffff" opacity=".15"/><rect x="126" y="134" width="148" height="30" rx="6" fill="#123330"/><rect x="150" y="142" width="100" height="14" rx="3" fill="#e7c12e"/><g>${[0,1,2].map(r=>Array.from({length:9}).map((_,i)=>`<circle cx="${122+i*18+(r%2?9:0)}" cy="${178+r*16}" r="7" fill="#1c1c1c"/><circle cx="${122+i*18+(r%2?9:0)}" cy="${176+r*16}" r="3" fill="#e7ebf4"/>`).join('')).join('')}</g></svg>`,
+  // 1012 — Cámara réflex AE-1
+  1012:`<svg viewBox="0 0 400 300"><defs><linearGradient id="b1012" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3d42"/><stop offset="1" stop-color="#191b1e"/></linearGradient><radialGradient id="le1012" cx="50%" cy="42%" r="60%"><stop offset="0" stop-color="#5a6f7a"/><stop offset="0.7" stop-color="#1a2228"/><stop offset="1" stop-color="#0a0d0f"/></radialGradient></defs><rect width="400" height="300" fill="#f3edde"/><circle cx="200" cy="145" r="122" fill="#fffaf0" opacity=".5"/><ellipse cx="200" cy="236" rx="116" ry="14" fill="#00000020"/><rect x="168" y="72" width="60" height="30" rx="6" fill="#26282c"/><rect x="96" y="98" width="208" height="118" rx="14" fill="url(#b1012)"/><rect x="104" y="106" width="120" height="10" rx="4" fill="#ffffff" opacity=".1"/><rect x="104" y="160" width="64" height="46" rx="4" fill="#0f1113"/><rect x="240" y="118" width="52" height="20" rx="4" fill="#b33b3b"/><circle cx="200" cy="158" r="56" fill="#101214"/><circle cx="200" cy="158" r="48" fill="#1c1f22"/><circle cx="200" cy="158" r="38" fill="url(#le1012)"/><circle cx="200" cy="158" r="22" fill="#0c1418"/><circle cx="186" cy="146" r="8" fill="#ffffff" opacity=".4"/><circle cx="200" cy="158" r="44" fill="none" stroke="#3a3d42" stroke-width="4"/><circle cx="270" cy="92" r="13" fill="#2b2e33"/><circle cx="270" cy="92" r="6" fill="#55585e"/><circle cx="120" cy="86" r="9" fill="#b33b3b"/></svg>`,
+  // 1013 — Tamagotchi
+  1013:`<svg viewBox="0 0 400 300"><defs><linearGradient id="b1013" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5ec2d6"/><stop offset="1" stop-color="#2f8ca0"/></linearGradient></defs><rect width="400" height="300" fill="#f3edde"/><circle cx="200" cy="150" r="118" fill="#fffaf0" opacity=".5"/><ellipse cx="200" cy="250" rx="74" ry="12" fill="#00000020"/><circle cx="158" cy="58" r="11" fill="none" stroke="#cfa93a" stroke-width="5"/><path d="M200 60 C150 60 120 110 120 162 C120 218 158 248 200 248 C242 248 280 218 280 162 C280 110 250 60 200 60 Z" fill="url(#b1013)"/><path d="M150 84 C170 70 230 70 250 84" stroke="#ffffff" stroke-width="8" opacity=".25" fill="none" stroke-linecap="round"/><ellipse cx="200" cy="150" rx="60" ry="50" fill="#2b2b2b"/><ellipse cx="200" cy="150" rx="50" ry="40" fill="#acd86a"/><g fill="#3a5018"><rect x="186" y="134" width="12" height="12"/><rect x="198" y="146" width="12" height="12"/><rect x="180" y="158" width="12" height="12"/><rect x="206" y="160" width="10" height="10"/></g><circle cx="160" cy="214" r="12" fill="#1f6b7a"/><circle cx="200" cy="222" r="12" fill="#1f6b7a"/><circle cx="240" cy="214" r="12" fill="#1f6b7a"/></svg>`,
+};
+
+/* El carrito guarda pares {codigoProducto, cantidad} */
+let carrito = [];
+
+/* ---------------------------------------------------------
+   1) BÚSQUEDA LINEAL  — recorre todo el arreglo y se queda
+      con los productos cuyo nombre contiene el texto buscado.
+   --------------------------------------------------------- */
+function buscar(lista, texto){
+  const t = texto.trim().toLowerCase();
+  if(t === "") return lista;          // sin texto: devuelve todo
+  const resultado = [];
+  for(let i = 0; i < lista.length; i++){       // recorrido lineal
+    if(lista[i].nombre.toLowerCase().includes(t)){
+      resultado.push(lista[i]);
+    }
+  }
+  return resultado;
+}
+
+/* ---------------------------------------------------------
+   2) FILTRO POR CATEGORÍA — deja solo los que coinciden.
+   --------------------------------------------------------- */
+function filtrarCategoria(lista, categoria){
+  if(categoria === "todas") return lista;
+  const resultado = [];
+  for(let i = 0; i < lista.length; i++){
+    if(lista[i].categoria === categoria){
+      resultado.push(lista[i]);
+    }
+  }
+  return resultado;
+}
+
+/* ---------------------------------------------------------
+   3) ORDENAMIENTO — Bubble Sort (burbuja) implementado a mano
+      para mostrar el algoritmo en clase. Ordena según el
+      criterio elegido (precio o nombre).
+   --------------------------------------------------------- */
+function ordenar(lista, criterio){
+  const arr = lista.slice();            // copia para no modificar el original
+  for(let i = 0; i < arr.length - 1; i++){
+    for(let j = 0; j < arr.length - 1 - i; j++){
+      let intercambiar = false;
+      if(criterio === "precio-asc"  && arr[j].precio > arr[j+1].precio) intercambiar = true;
+      if(criterio === "precio-desc" && arr[j].precio < arr[j+1].precio) intercambiar = true;
+      if(criterio === "nombre"      && arr[j].nombre.toLowerCase() > arr[j+1].nombre.toLowerCase()) intercambiar = true;
+      if(intercambiar){
+        const tmp = arr[j]; arr[j] = arr[j+1]; arr[j+1] = tmp;   // swap
+      }
+    }
+  }
+  return arr;
+}
+
+/* ---------------------------------------------------------
+   BÚSQUEDA POR CLAVE — encuentra un producto por su clave
+   primaria (codigoProducto). Devuelve el registro o null.
+   --------------------------------------------------------- */
+function buscarPorClave(codigo){
+  for(let i = 0; i < productos.length; i++){
+    if(productos[i].codigoProducto === codigo) return productos[i];
+  }
+  return null;
+}
+
+/* ---------------------------------------------------------
+   RENDER — aplica buscar → filtrar → ordenar y dibuja.
+   --------------------------------------------------------- */
+function render(){
+  const texto     = document.getElementById("busqueda").value;
+  const categoria = document.getElementById("filtroCategoria").value;
+  const criterio  = document.getElementById("orden").value;
+
+  let lista = buscar(productos, texto);
+  lista = filtrarCategoria(lista, categoria);
+  if(criterio !== "relevancia") lista = ordenar(lista, criterio);
+
+  const grilla = document.getElementById("grilla");
+  grilla.innerHTML = "";
+
+  if(lista.length === 0){
+    grilla.innerHTML = '<div class="vacio">😕 No se encontraron productos.</div>';
+    return;
+  }
+
+  for(const p of lista){
+    const agotado = p.stock === 0;
+    grilla.innerHTML += `
+      <div class="card">
+        <div class="img">${imagenes[p.codigoProducto] || p.icono}</div>
+        <div class="body">
+          <div class="cat">${p.categoria} · ${p.anio}</div>
+          <div class="nombre">${p.nombre}</div>
+          <div class="desc">${p.descripcion}</div>
+          <div class="meta">${p.estado}${p.envioGratis ? ' · 🚚 Envío gratis' : ''}</div>
+          <div class="precio">$${p.precio.toLocaleString('es-AR')}</div>
+          <div class="stock">${agotado ? '❌ Sin stock' : '✔ '+p.stock+' disponibles'}</div>
+          <button onclick="agregar(${p.codigoProducto})" ${agotado ? 'disabled' : ''}>
+            ${agotado ? 'Agotado' : 'Agregar al carrito'}
+          </button>
+        </div>
+      </div>`;
+  }
+}
+
+/* ---------------------------------------------------------
+   CARRITO — usa la clave primaria para identificar productos.
+   --------------------------------------------------------- */
+function agregar(codigo){
+  const item = carrito.find(c => c.codigoProducto === codigo);
+  if(item){ item.cantidad++; }
+  else{ carrito.push({codigoProducto:codigo, cantidad:1}); }
+  actualizarCarrito();
+}
+
+function cambiarCantidad(codigo, delta){
+  const item = carrito.find(c => c.codigoProducto === codigo);
+  if(!item) return;
+  item.cantidad += delta;
+  if(item.cantidad <= 0){
+    carrito = carrito.filter(c => c.codigoProducto !== codigo);
+  }
+  actualizarCarrito();
+}
+
+function actualizarCarrito(){
+  const cont = document.getElementById("itemsCarrito");
+  cont.innerHTML = "";
+  let total = 0, unidades = 0;
+
+  if(carrito.length === 0){
+    cont.innerHTML = '<p style="text-align:center;opacity:.6;padding:30px">Tu carrito está vacío 🕹️</p>';
+  }
+
+  for(const c of carrito){
+    const p = buscarPorClave(c.codigoProducto);   // busca por clave
+    const subtotal = p.precio * c.cantidad;
+    total += subtotal;
+    unidades += c.cantidad;
+    cont.innerHTML += `
+      <div class="item">
+        <div class="ico">${p.icono}</div>
+        <div class="info">
+          <div class="n">${p.nombre}</div>
+          <div class="p">$${p.precio.toLocaleString('es-AR')} c/u</div>
+        </div>
+        <div class="cant">
+          <button onclick="cambiarCantidad(${p.codigoProducto},-1)">−</button>
+          <span>${c.cantidad}</span>
+          <button onclick="cambiarCantidad(${p.codigoProducto},1)">+</button>
+        </div>
+      </div>`;
+  }
+
+  document.getElementById("totalCarrito").textContent = "$" + total.toLocaleString('es-AR');
+  document.getElementById("contadorCarrito").textContent = unidades;
+}
+
+function abrirCarrito(){
+  document.getElementById("carrito").classList.add("activo");
+  document.getElementById("overlay").classList.add("activo");
+}
+function cerrarCarrito(){
+  document.getElementById("carrito").classList.remove("activo");
+  document.getElementById("overlay").classList.remove("activo");
+}
+function finalizar(){
+  if(carrito.length === 0){ alert("Tu carrito está vacío."); return; }
+  alert("¡Gracias por tu compra en RetroVerse! 🕹️\n(Esto es una demostración académica.)");
+  carrito = [];
+  actualizarCarrito();
+  cerrarCarrito();
+}
+
+/* Dibuja el catálogo al cargar la página */
+render();
+actualizarCarrito();
+</script>
+</body>
+</html>
